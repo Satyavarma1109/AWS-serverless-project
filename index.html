@@ -1,0 +1,397 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tasks2</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2b;
+      --muted:#8ea0c2;
+      --text:#e7eefc;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --accent:#6ea8ff;
+      --good:#43d19e;
+      --bad:#ff6b6b;
+      --warn:#ffd166;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 20% 0%, rgba(110,168,255,.18), transparent 55%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(67,209,158,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      padding:28px;
+    }
+    .container{max-width:980px;margin:0 auto;}
+    .topbar{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .titleblock h1{margin:0;font-size:28px;letter-spacing:.2px}
+    .titleblock p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 45%), var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+    }
+    .composer{padding:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .input{
+      flex:1;min-width:240px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.22);
+      color:var(--text);
+      padding:12px 12px;
+      outline:none;
+    }
+    .input::placeholder{color:rgba(231,238,252,.45)}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .05s ease, background .15s ease;
+      font-weight:600;
+    }
+    .btn:hover{background: rgba(255,255,255,.10)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{background: rgba(110,168,255,.18); border-color: rgba(110,168,255,.35)}
+    .btn.primary:hover{background: rgba(110,168,255,.26)}
+    .btn.danger{background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.35)}
+    .btn.danger:hover{background: rgba(255,107,107,.20)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .toolbar{
+      margin-top:14px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:14px 16px;
+    }
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+    }
+    .tab.active{
+      color:var(--text);
+      border-color: rgba(110,168,255,.35);
+      background: rgba(110,168,255,.18);
+    }
+    .stats{
+      display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;
+      align-items:center;
+    }
+    .pill{
+      padding:6px 10px;border-radius:999px;border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+    .pill.good{border-color: rgba(67,209,158,.35); background: rgba(67,209,158,.12); color: #bdf7e5;}
+    .pill.warn{border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.10); color: #fff1c2;}
+    .listwrap{padding: 6px 16px 16px}
+    .empty{
+      color:var(--muted);
+      padding:18px 4px;
+      text-align:center;
+    }
+    .task{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+      padding:12px;
+      margin-top:10px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.16);
+    }
+    .task-left{display:flex;gap:12px;align-items:flex-start;min-width:0}
+    .check{
+      width:20px;height:20px;margin-top:2px;
+      accent-color: var(--good);
+      cursor:pointer;
+    }
+    .task-main{min-width:0}
+    .task-title{
+      margin:0;
+      font-size:15px;
+      font-weight:800;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .task-title.done{opacity:.7;text-decoration:line-through}
+    .task-sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    }
+    .tag{
+      padding:4px 8px;border-radius:999px;border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight:700;
+      font-size:11px;
+    }
+    .tag.done{border-color: rgba(67,209,158,.35); color:#bdf7e5; background: rgba(67,209,158,.10)}
+    .tag.active{border-color: rgba(255,209,102,.35); color:#fff1c2; background: rgba(255,209,102,.10)}
+    .task-actions{display:flex;gap:8px;flex-shrink:0}
+    .btn.small{padding:8px 10px;border-radius:12px;font-size:13px}
+    .footerhint{
+      margin-top:14px;color:rgba(231,238,252,.45);font-size:12px;text-align:center
+    }
+    @media (max-width:560px){
+      body{padding:18px}
+      .task{flex-direction:column;align-items:stretch}
+      .task-actions{justify-content:flex-end}
+      .input{width:100%}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="titleblock">
+        <h1>Tasks2</h1>
+        <p>Serverless mini app — S3 + API Gateway + Lambda + DynamoDB</p>
+      </div>
+      <div class="stats">
+        <span class="pill" id="statusPill">Loading…</span>
+        <span class="pill good" id="donePill">Done: 0</span>
+        <span class="pill warn" id="activePill">Active: 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="composer">
+        <input id="title" class="input" type="text" placeholder="Add a new task…" />
+        <button id="addBtn" class="btn primary">Add</button>
+        <button id="deleteCompletedBtn" class="btn danger" disabled>Delete completed</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" id="filterAll">All</button>
+          <button class="tab" id="filterActive">Active</button>
+          <button class="tab" id="filterCompleted">Completed</button>
+        </div>
+        <div class="stats">
+          <span class="pill" id="countPill">0 tasks</span>
+        </div>
+      </div>
+
+      <div class="listwrap" id="list"></div>
+    </div>
+
+    <div class="footerhint">
+      Tip: Use filters, then bulk-delete completed tasks.
+    </div>
+  </div>
+
+  <script>
+    const API = "https://pppp1sljt5.execute-api.us-east-2.amazonaws.com";
+
+    let allTasks = [];
+    let currentFilter = "all"; // all | active | completed
+
+    function setActiveTab() {
+      document.getElementById("filterAll").classList.toggle("active", currentFilter === "all");
+      document.getElementById("filterActive").classList.toggle("active", currentFilter === "active");
+      document.getElementById("filterCompleted").classList.toggle("active", currentFilter === "completed");
+    }
+
+    function filteredTasks() {
+      if (currentFilter === "active") return allTasks.filter(t => !t.done);
+      if (currentFilter === "completed") return allTasks.filter(t => !!t.done);
+      return allTasks;
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      // lightweight display
+      return iso.replace("T", " ").replace("Z", " UTC");
+    }
+
+    function updateHeaderStats() {
+      const done = allTasks.filter(t => !!t.done).length;
+      const active = allTasks.length - done;
+
+      document.getElementById("donePill").textContent = `Done: ${done}`;
+      document.getElementById("activePill").textContent = `Active: ${active}`;
+      document.getElementById("countPill").textContent = `${allTasks.length} tasks`;
+
+      const pill = document.getElementById("statusPill");
+      pill.textContent = "Ready";
+    }
+
+    function render() {
+      setActiveTab();
+
+      const list = document.getElementById("list");
+      const tasks = filteredTasks();
+
+      // bulk delete enable/disable
+      const completedCount = allTasks.filter(t => !!t.done).length;
+      document.getElementById("deleteCompletedBtn").disabled = completedCount === 0;
+
+      if (!allTasks.length) {
+        list.innerHTML = `<div class="empty">No tasks yet. Add your first one 👆</div>`;
+        updateHeaderStats();
+        return;
+      }
+
+      if (!tasks.length) {
+        list.innerHTML = `<div class="empty">No tasks in this filter.</div>`;
+        updateHeaderStats();
+        return;
+      }
+
+      list.innerHTML = tasks.map(t => {
+        const stateTag = t.done
+          ? `<span class="tag done">Done</span>`
+          : `<span class="tag active">Active</span>`;
+
+        const titleClass = t.done ? "task-title done" : "task-title";
+
+        return `
+          <div class="task">
+            <div class="task-left">
+              <input class="check" type="checkbox" ${t.done ? "checked" : ""} data-id="${t.taskid}" />
+              <div class="task-main">
+                <p class="${titleClass}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</p>
+                <div class="task-sub">
+                  ${stateTag}
+                  <span class="tag">id: ${t.taskid.slice(0,8)}…</span>
+                  <span class="tag">${escapeHtml(fmtTime(t.createdAt))}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-actions">
+              <button class="btn small" data-edit="${t.taskid}">Edit</button>
+              <button class="btn small danger" data-del="${t.taskid}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // wire events
+      list.querySelectorAll('input[type="checkbox"][data-id]').forEach(cb => {
+        cb.addEventListener("change", async (e) => {
+          const id = e.target.getAttribute("data-id");
+          await fetch(`${API}/tasks/${id}`, {
+            method: "PATCH",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ done: e.target.checked })
+          });
+          await loadTasks();
+        });
+      });
+
+      list.querySelectorAll('button[data-edit]').forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-edit");
+          const task = allTasks.find(x => x.taskid === id);
+          const newTitle = prompt("Edit title:", task?.title || "");
+          if (newTitle === null) return;
+          const trimmed = newTitle.trim();
+          if (!trimmed) { alert("Title cannot be empty."); return; }
+
+          await fetch(`${API}/tasks/${id}`, {
+            method: "PATCH",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ title: trimmed })
+          });
+          await loadTasks();
+        });
+      });
+
+      list.querySelectorAll('button[data-del]').forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del");
+          await fetch(`${API}/tasks/${id}`, { method: "DELETE" });
+          await loadTasks();
+        });
+      });
+
+      updateHeaderStats();
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    async function loadTasks() {
+      try{
+        document.getElementById("statusPill").textContent = "Loading…";
+        const res = await fetch(`${API}/tasks`);
+        const data = await res.json();
+
+        // Ensure array
+        allTasks = Array.isArray(data) ? data : [];
+
+        // newest first
+        allTasks.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        render();
+      }catch(e){
+        document.getElementById("statusPill").textContent = "Error";
+        document.getElementById("list").innerHTML =
+          `<div class="empty">Could not load tasks. Check API/CORS. (Open console)</div>`;
+        console.error(e);
+      }
+    }
+
+    async function addTask() {
+      const input = document.getElementById("title");
+      const title = input.value.trim();
+      if (!title) { alert("Please type a task title first."); return; }
+
+      await fetch(`${API}/tasks`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ title })
+      });
+
+      input.value = "";
+      await loadTasks();
+    }
+
+    async function deleteCompleted() {
+      const ok = confirm("Delete ALL completed tasks?");
+      if (!ok) return;
+      await fetch(`${API}/tasks/completed`, { method: "DELETE" });
+      await loadTasks();
+    }
+
+    // events
+    document.getElementById("addBtn").addEventListener("click", addTask);
+    document.getElementById("title").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    document.getElementById("deleteCompletedBtn").addEventListener("click", deleteCompleted);
+
+    document.getElementById("filterAll").onclick = () => { currentFilter = "all"; render(); };
+    document.getElementById("filterActive").onclick = () => { currentFilter = "active"; render(); };
+    document.getElementById("filterCompleted").onclick = () => { currentFilter = "completed"; render(); };
+
+    loadTasks();
+  </script>
+</body>
+</html>
